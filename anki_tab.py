@@ -11,6 +11,7 @@ import tkinter as tk
 from tkinter import filedialog
 
 from anki_core import AnkiCore, CoreError
+from anki_i18n import message, text
 from anki_render import BIDI, display_card
 from anki_settings import AnkiSettings
 
@@ -57,6 +58,9 @@ class AnkiTab:
                                     self.root / 'anki_webview/CardHost.exe') if p.is_file()), None)
         self.assets = find_web_assets(self.root)
 
+    def tr(self, source, **values):
+        return text(self.app.lang, message(source, **values) if values else source)
+
     def active(self):
         return self.app.view == 'anki' and not self.app.compact
 
@@ -94,8 +98,10 @@ class AnkiTab:
             return
         self.busy = True
         generation = None if persistent else self.generation
+        language = self.app.lang
         def work():
             try:
+                self.client.configure_language(language)
                 value, error = function(), None
             except Exception as exc:
                 value, error = None, exc
@@ -287,9 +293,10 @@ class AnkiTab:
         self.connection_hint = ('卡片渲染器未就绪，请检查安装组件' if renderer else
                                 '请重试；内置牌库与原 Anki 完全独立')
         if isinstance(error, CoreError):
-            self.connection_hint = str(error)
+            self.connection_hint = error.args[0]
         elif error is not None:
-            self.connection_hint += '（' + self.error_code(error) + '）'
+            self.connection_hint = message('{message}（{code}）',
+                                           message=message(self.connection_hint), code=self.error_code(error))
         if self.refresh_job:
             self.app.after_cancel(self.refresh_job)
             self.refresh_job = None
@@ -355,7 +362,7 @@ class AnkiTab:
             self.entered(result)
 
     def library_failed(self, error):
-        self.library_error = str(error) if isinstance(error, CoreError) else '无法读取内置牌库（%s）' % self.error_code(error)
+        self.library_error = error.args[0] if isinstance(error, CoreError) else message('无法读取内置牌库（{code}）', code=self.error_code(error))
         self.session = self.state = None
         self.sync_status_text = self.library_error
         self.seq += 1
@@ -364,7 +371,7 @@ class AnkiTab:
         self.refresh_settings()
 
     def settings_failed(self, error):
-        self.sync_status_text = str(error) if isinstance(error, CoreError) else '操作未完成（%s），请重试' % self.error_code(error)
+        self.sync_status_text = error.args[0] if isinstance(error, CoreError) else message('操作未完成（{code}），请重试', code=self.error_code(error))
         self.load_library()
 
     def sync_action(self, function):
@@ -427,8 +434,8 @@ class AnkiTab:
     def import_package(self):
         if self.busy or self.session is None:
             return
-        filename = filedialog.askopenfilename(parent=self.app, title='导入到 DeskCal 独立牌库',
-                                               filetypes=[('Anki 牌组包', '*.apkg')])
+        filename = filedialog.askopenfilename(parent=self.app, title=self.tr('导入到 DeskCal 独立牌库'),
+                                               filetypes=[(self.tr('Anki 牌组包'), '*.apkg')])
         if filename:
             session = self.session
             self.run(lambda: self.client.import_package(session, filename), self.updated,
@@ -437,9 +444,9 @@ class AnkiTab:
     def export_package(self):
         if self.busy or self.session is None:
             return
-        filename = filedialog.asksaveasfilename(parent=self.app, title='导出全部牌组及学习进度',
+        filename = filedialog.asksaveasfilename(parent=self.app, title=self.tr('导出全部牌组及学习进度'),
                                                 defaultextension='.apkg', initialfile='DeskCal-decks.apkg',
-                                                filetypes=[('Anki 牌组包', '*.apkg')])
+                                                filetypes=[(self.tr('Anki 牌组包'), '*.apkg')])
         if filename:
             session = self.session
             self.run(lambda: self.client.export_package(session, filename), self.updated,
@@ -524,10 +531,10 @@ class AnkiTab:
                 title, hint = '请确认同步方向', '在齿轮设置中确认或取消全量同步'
             if self.state.get('blockedReason'):
                 title, hint = '当前牌库无法复习', self.state['blockedReason']
-        c.create_text(width / 2, body_height / 2 - app.px(14), text=title,
-                      fill=d.FG, font=app.f(18, True), tags='anki-status')
+        c.create_text(width / 2, body_height / 2 - app.px(14), text=self.tr(title),
+                      width=max(1, width-app.px(40)), fill=d.FG, font=app.f(18, True), tags='anki-status')
         if hint:
-            c.create_text(width / 2, body_height / 2 + app.px(22), text=hint,
+            c.create_text(width / 2, body_height / 2 + app.px(22), text=self.tr(hint),
                           width=max(1, width-app.px(40)), fill=d.MUTED,
                           font=app.f(11), tags='anki-status')
 
@@ -542,13 +549,13 @@ class AnkiTab:
         cy = height - app.px(25)
         if self.session is not None and self.state:
             counts = self.state.get('counts', {})
-            notice = self.state.get('notice') or ('新卡 %d · 学习 %d · 复习 %d' %
-                       (counts.get('new', 0), counts.get('learning', 0), counts.get('review', 0)))
-            c.create_text(width/2, height-app.px(65), text=(self.sync_status_text or '正在同步…') if self.syncing else ('正在处理…' if self.busy else notice),
+            notice = self.state.get('notice') or message('新卡 {new} · 学习 {learning} · 复习 {review}',
+                       new=counts.get('new', 0), learning=counts.get('learning', 0), review=counts.get('review', 0))
+            c.create_text(width/2, height-app.px(65), text=self.tr((self.sync_status_text or '正在同步…') if self.syncing else ('正在处理…' if self.busy else notice)),
                           fill=d.MUTED, font=app.f(10), width=max(1, width-app.px(12)), tags='anki-controls')
         if self.session is None:
             if not self.connecting:
-                self.button('retry', width / 2 - app.px(90), cy, app.px(180), RETRY_TEXT, self.enter, True)
+                self.button('retry', width / 2 - app.px(90), cy, app.px(180), self.tr(RETRY_TEXT), self.enter, True)
         elif phase == 'question':
             self.button('flip', width / 2 - app.px(90), cy, app.px(180), labels['flip'], self.flip, True)
         elif phase == 'answer':

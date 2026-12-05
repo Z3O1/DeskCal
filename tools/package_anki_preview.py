@@ -15,7 +15,7 @@ from prepare_anki_assets import source_name
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (
     'deskcal.py', 'anki_core.py', 'anki_sync.py', 'anki_credentials.py', 'anki_settings.py',
-    'anki_render.py', 'anki_tab.py', 'DeskCal.bat', 'requirements-anki.txt',
+    'anki_render.py', 'anki_tab.py', 'anki_i18n.py', 'DeskCal.bat', 'requirements-anki.txt',
     'README.md', 'README-ANKI.md', 'AGENTS.md', 'LICENSE', 'COPYING', 'LICENSING.md',
     'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'licenses/Anki-LICENSE.txt', 'licenses/InnoSetup-LICENSE.txt',
     'docs/icon.png', 'fonts/OFL-LICENSE.txt', 'fonts/NotoSansCJKsc-Regular.otf', 'fonts/NotoSansCJKsc-Bold.otf',

@@ -61,6 +61,10 @@ acceptance are not verified by static checks or old test results.
 - `anki_sync.py`: native AnkiWeb sync, full-sync decisions, progress/cancellation.
 - `anki_credentials.py`: optional user-bound DPAPI session-token storage.
 - `anki_settings.py`: login, sync and deck/import/export controls in gear settings.
+- `anki_i18n.py`: Chinese-source/English UI catalog and queued message descriptors.
+  Translate only application messages, not card/template/deck data. Native locale
+  is fixed when opening the backend; explain next-launch changes rather than
+  reopening a live collection (which would lose undo/review state).
 - `anki_render.py`: card transport with no native authority exposed to templates.
 - `anki_tab.py`: controller and single worker; minimal shell hooks.
 - `anki_webview/CardHost.cs`: transparent WebView2 child; SDK 1.0.3856.49.

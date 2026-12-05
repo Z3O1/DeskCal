@@ -4,7 +4,7 @@
 
 ## 安装版
 
-在 [融合版 Releases](https://github.com/Z3O1/DeskCal/releases) 下载 **DeskCal-1.4.0-Setup.exe**（当前用户安装，无需管理员权限）或独立 ZIP。Setup 使用融合版自己的 AppID 和 `DeskCal-Anki` 目录，不覆盖原版安装注册。
+在 [融合版 Releases](https://github.com/Z3O1/DeskCal/releases) 下载 **DeskCal-1.4.1-Setup.exe**（当前用户安装，无需管理员权限）或独立 ZIP。Setup 使用融合版自己的 AppID 和 `DeskCal-Anki` 目录，不覆盖原版安装注册。
 
 请先自行退出旧 DeskCal。安装器不会自动关闭、启动或重启 DeskCal / Anki；安装后从原 **DeskCal - Anki** 开始菜单入口打开。已有日历/课表、内置牌库、媒体、登录文件和 `data` junction 保留，卸载也不删除个人数据。
 
@@ -20,6 +20,16 @@
 6. 设置中的 **导出全部牌组和学习进度** 导出带媒体和进度的 `.apkg`。为避免意外覆盖，目标文件名必须尚不存在。
 
 关闭外部 Anki 不影响内置模式；DeskCal 也不会替你启动、关闭、重启或修改外部 Anki。原 Calendar / Timetable、壁纸磨砂、尺寸和齿轮设置保持原样。
+
+## English / 英文界面
+
+在原齿轮设置中将 **Language** 设为 **English**，Anki 的账户与牌组设置、登录、同步进度与取消、全量覆盖确认、导入导出、空牌库提示及错误信息均跟随语言切换。中文仍保留；尚无韩文翻译的新账户控件回退到英文，原有韩文评分按钮不变。较长的英文控件会换行。
+
+界面文案立即切换；若已打开内置牌库，Anki 原生评分间隔及原生同步进度的语言在下次启动 DeskCal 后生效（设置会提示）。这与官方 Anki 的语言切换策略一致，不为切换语言重开牌库、丢弃撤销记录或自动重启程序。卡片内容、模板、牌组名和用户数据不翻译、不修改。
+
+Choose **⚙ → Language → English** for English Anki account/deck controls, sign-in, sync and full-sync safety confirmations, import/export, status and errors. UI messages change immediately. Native rating intervals and native sync progress use the new language on the next launch if the collection is already open; there is no forced restart. Cards, templates and deck names are left untouched.
+
+Update checks still follow only [Z3O1/DeskCal releases](https://github.com/Z3O1/DeskCal/releases/latest). Installed copies offer the new Setup through the existing update button; portable copies open the release page. No update is installed just by publishing a release.
 
 ## AnkiWeb 同步与登录安全
 

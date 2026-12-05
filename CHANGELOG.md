@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.1 — English Anki UI — 2026-12-05
+
+- Follow the original gear language setting for Anki account/deck controls,
+  login, import/export dialogs, empty/unavailable screens, counts and errors.
+- Translate sync stages, cancellation, credential warnings and both destructive
+  full-sync confirmations without changing their default-cancel safeguards.
+- Keep queued messages language-neutral so progress/errors follow a language
+  switch; wrap longer English controls and retain Chinese and Korean review labels.
+- Apply the selected native language before first opening the embedded collection.
+  If already open, explain that native interval/progress translations take effect
+  next launch, as in official Anki; never reopen a live collection or restart the app
+  just to change its language. Card content/templates/deck names remain untouched.
+- Include the translation catalog in source bundles and runtime provenance checks.
+  Publish 1.4.1 Setup/ZIP/checksums to the existing fork-only update feed.
+- Static source/catalog checks and hosted compilation/packaging only; no tests,
+  application/installer execution, real login/sync or local deployment.
+
 ## 1.4.0 — embedded Anki fork — 2026-11-28
 
 - Replace external AnkiConnect review with the official embedded Anki 26.9.2 core.

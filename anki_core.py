@@ -14,6 +14,7 @@ import sysconfig
 from urllib.parse import quote
 from uuid import uuid4
 
+from anki_i18n import message
 from anki_sync import AnkiSync
 
 ANKI_VERSION = '26.9.2'
@@ -39,6 +40,12 @@ class AnkiCore:
         self.blocked_reason = ''
         self.sync = AnkiSync(self)
 
+    def configure_language(self, language):
+        # Native backends fix their locale at creation. Never reopen a live
+        # collection just for translation: that would discard undo/review state.
+        if self.col is None:
+            self.language = {'zh': 'zh_CN', 'ko': 'ko_KR'}.get(language, 'en_US')
+
     def _open(self):
         if self.col is not None:
             if self.col.db is None:
@@ -59,7 +66,7 @@ class AnkiCore:
         except ImportError as error:
             raise CoreError('缺少内置 Anki 内核；源码版请安装 requirements-anki.txt 中的依赖') from error
         if version('anki') != ANKI_VERSION:
-            raise CoreError('内置内核版本不匹配，请安装 anki==' + ANKI_VERSION)
+            raise CoreError(message('内置内核版本不匹配，请安装 anki=={version}', version=ANKI_VERSION))
         self.directory.mkdir(parents=True, exist_ok=True)
         try:
             settings = json.loads((self.directory / 'settings.json').read_text(encoding='utf-8'))
@@ -153,7 +160,7 @@ class AnkiCore:
         state = {'active': self.card is not None, 'side': self.side, 'stateToken': self.token,
                  'decks': decks, 'selectedDeck': int(selected), 'counts': self.counts,
                  'deckName': self.col.decks.name(selected), 'notice': self.notice,
-                 'totalCards': self.col.card_count(), 'answers': [],
+                 'totalCards': self.col.card_count(), 'answers': [], 'language': self.language,
                  'sync': self.sync.public_state(), 'blockedReason': self.blocked_reason}
         if self.card is None:
             return state

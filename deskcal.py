@@ -29,7 +29,7 @@ import zlib
 from tkinter import filedialog
 from anki_tab import AnkiTab
 
-__version__ = "1.4.0"
+__version__ = "1.4.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 FROZEN = getattr(sys, "frozen", False) or "__compiled__" in globals()   # exe(Nuitka/PyInstaller)
 RES_DIR = getattr(sys, "_MEIPASS", HERE)        # 함께 묶인 파일(글꼴·seeds)이 있는 곳

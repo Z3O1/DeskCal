@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from anki_credentials import CredentialError, CredentialStore
+from anki_i18n import message
 
 
 class SyncProblem(Exception):
@@ -85,7 +86,7 @@ class AnkiSync:
             try:
                 self.store.clear()
             except CredentialError:
-                self.warning += '；旧登录文件也无法删除，请检查数据目录权限'
+                self.warning += '\n旧登录文件也无法删除，请检查数据目录权限'
 
     def invalidate_pending(self):
         self.pending = None
@@ -130,7 +131,9 @@ class AnkiSync:
                             text = None  # worker reports media-specific counters
                         elif progress.HasField('full_sync'):
                             p = progress.full_sync
-                            text = '%s（%.1f / %.1f MiB）' % (self.phase, p.transferred/1048576, p.total/1048576)
+                            text = message('{phase}（{transferred:.1f} / {total:.1f} MiB）',
+                                           phase=message(self.phase), transferred=p.transferred/1048576,
+                                           total=p.total/1048576)
                         elif progress.HasField('normal_sync'):
                             p = progress.normal_sync
                             text = ' · '.join(part for part in (p.stage, p.added, p.removed) if part)
@@ -169,7 +172,7 @@ class AnkiSync:
             library = self.core._result()
         except Exception:
             library = None
-            error = (error + '；' if error else '') + '请重新读取内置牌库；未自动重试覆盖操作'
+            error = (error, '\n' if error else '', '请重新读取内置牌库；未自动重试覆盖操作')
         return {'library': library, 'error': error}
 
     def _error(self, error, collection_done=False):
@@ -192,9 +195,9 @@ class AnkiSync:
         elif isinstance(error, SyncError):
             text = 'AnkiWeb 拒绝此次同步，请稍后重试或检查客户端版本'
         else:
-            text = '同步未完成（%s），请重试；未自动重试任何覆盖操作' % type(error).__name__
+            text = message('同步未完成（{code}），请重试；未自动重试任何覆盖操作', code=type(error).__name__)
         if collection_done:
-            text = '牌库已同步，但媒体尚未全部完成。' + text
+            text = ('牌库已同步，但媒体尚未全部完成。', text)
         return text
 
     def sign_in(self, session, username, password, remember, allow_account_change=False):
@@ -259,7 +262,7 @@ class AnkiSync:
                 return
             if status.HasField('progress'):
                 p = status.progress
-                self.report('媒体 · ' + ' · '.join(part for part in (p.checked, p.added, p.removed) if part))
+                self.report(message('媒体 · {progress}', progress=' · '.join(part for part in (p.checked, p.added, p.removed) if part)))
             time.sleep(.2)
 
     def _finish(self):

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # These files affect runtime behavior or its external assets, not only packaging.
 RUNTIME_SOURCES = (
     'deskcal.py', 'anki_core.py', 'anki_sync.py', 'anki_credentials.py', 'anki_settings.py',
-    'anki_render.py', 'anki_tab.py', 'requirements-anki.txt',
+    'anki_render.py', 'anki_tab.py', 'anki_i18n.py', 'requirements-anki.txt',
     'anki_webview/card.html', 'anki_webview/CardHost.cs', 'docs/icon.png',
     'fonts/NotoSansCJKsc-Regular.otf', 'fonts/NotoSansCJKsc-Bold.otf',
 )
